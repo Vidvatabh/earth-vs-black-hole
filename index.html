@@ -1,0 +1,119 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Earth vs Black Hole</title>
+  <style>
+    * { margin: 0; box-sizing: border-box; }
+    body {
+      background: #02040b;
+      color: white;
+      font-family: Arial, sans-serif;
+      overflow: hidden;
+    }
+    #scene { width: 100vw; height: 100dvh; }
+    .hud {
+      position: absolute;
+      top: 20px;
+      left: 16px;
+      z-index: 2;
+      pointer-events: none;
+    }
+    h1 { font-size: 23px; letter-spacing: 2px; }
+    .subtitle {
+      color: #8e9db5;
+      font-size: 11px;
+      margin-top: 7px;
+      letter-spacing: 2px;
+    }
+    .status {
+      position: absolute;
+      bottom: 25px;
+      left: 16px;
+      color: #a9bad1;
+      font-size: 12px;
+      z-index: 2;
+    }
+  </style>
+</head>
+<body>
+  <div id="scene"></div>
+  <div class="hud">
+    <h1>EARTH vs BLACK HOLE</h1>
+    <div class="subtitle">GRAVITATIONAL SIMULATION</div>
+  </div>
+  <div class="status">INITIALIZING SPACE ENVIRONMENT...</div>
+
+  <script type="module">
+    import * as THREE from
+      'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x02040b);
+
+    const camera = new THREE.PerspectiveCamera(
+      60, innerWidth / innerHeight, 0.1, 1000
+    );
+    camera.position.set(0, 2, 12);
+
+    const renderer = new THREE.WebGLRenderer({
+      antialias: true
+    });
+    renderer.setSize(innerWidth, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    document.getElementById('scene').appendChild(renderer.domElement);
+
+    const earth = new THREE.Mesh(
+      new THREE.SphereGeometry(1.5, 64, 64),
+      new THREE.MeshStandardMaterial({
+        color: 0x1765bc,
+        roughness: 0.85
+      })
+    );
+    earth.position.x = -2.5;
+    scene.add(earth);
+
+    const hole = new THREE.Mesh(
+      new THREE.SphereGeometry(0.9, 64, 64),
+      new THREE.MeshBasicMaterial({ color: 0x000000 })
+    );
+    hole.position.x = 3;
+    scene.add(hole);
+
+    const disk = new THREE.Mesh(
+      new THREE.TorusGeometry(1.3, 0.13, 16, 100),
+      new THREE.MeshBasicMaterial({
+        color: 0xff8b32
+      })
+    );
+    disk.position.copy(hole.position);
+    disk.rotation.x = Math.PI / 2.5;
+    scene.add(disk);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 1.5));
+
+    const light = new THREE.PointLight(0x9ecbff, 30);
+    light.position.set(-4, 5, 5);
+    scene.add(light);
+
+    function animate() {
+      requestAnimationFrame(animate);
+      earth.rotation.y += 0.002;
+      disk.rotation.z += 0.003;
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+    });
+
+    document.querySelector('.status').textContent =
+      'SPACE ENVIRONMENT ONLINE';
+  </script>
+</body>
+</html>
